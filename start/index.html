@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wonder Atlas Kids: start here</title>
+<meta name="description" content="Free printable samples of every Wonder Atlas Kids book, a free photo quiz game for kids, and the full atlases.">
+<style>
+/* One link for every bio: free samples per book, the free game, the shop. Brand: navy, sunshine yellow, teal, Fredoka. */
+@font-face{font-family:Fredoka;src:url(../Fredoka-600.ttf) format("truetype");font-weight:600;font-display:swap}
+@font-face{font-family:Fredoka;src:url(../Fredoka-700.ttf) format("truetype");font-weight:700;font-display:swap}
+:root{color-scheme:light dark;--navy:#0b2340;--sun:#ffc93c;--sund:#e0a514;--teal:#14a3a3;--bg:light-dark(#fffaf3,#0a1a30);--card:light-dark(#fff,#13294a);--line:light-dark(#efe2d2,#24406a);--ink:light-dark(#1d2a3d,#eef4ff);--mute:light-dark(#6d7686,#9fb0cc)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 17px/1.45 Fredoka,"Varela Round",system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{margin:0;line-height:1.1;font-weight:700;text-wrap:balance}
+.app{max-width:560px;margin:0 auto;padding-bottom:30px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.sky{position:relative;background:radial-gradient(circle at 85% 20%,#1b3f6b 0,transparent 55%),var(--navy);color:#fff;padding:28px 18px 64px;border-radius:0 0 32px 32px;text-align:center;overflow:hidden}
+.sky::before{content:"";position:absolute;inset:0;background-image:radial-gradient(2px 2px at 12% 30%,#fff9 50%,#0000),radial-gradient(2px 2px at 40% 12%,#fff8 50%,#0000),radial-gradient(3px 3px at 70% 40%,#ffc93c 50%,#0000),radial-gradient(2px 2px at 90% 75%,#fff9 50%,#0000),radial-gradient(3px 3px at 55% 68%,#ff6f61 50%,#0000)}
+.sky::after{content:"";position:absolute;width:420px;height:150px;border:2px solid rgba(20,163,163,.55);border-radius:50%;right:-130px;bottom:-50px;transform:rotate(-12deg)}
+.sky>*{position:relative;z-index:1}
+.sky img{width:120px;height:120px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4))}
+.sky h1{font-size:clamp(28px,8vw,36px);color:var(--sun);margin-top:8px}
+.sky p{margin:6px 0 0;color:#d9e6ff}
+.sec{margin:0 16px}
+.sec h2{font-size:22px;margin:26px 4px 10px}
+.play{margin:-40px 16px 0;position:relative;z-index:2;display:flex;align-items:center;gap:14px;padding:16px;border-radius:24px;background:linear-gradient(135deg,#ffd75e,var(--sun));color:var(--navy);box-shadow:0 12px 26px -14px rgba(224,165,20,.9)}
+.play b{display:block;font-size:21px}.play span{font-size:15px}
+.play .go,.card .go{margin-left:auto;width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;flex:none}
+.go svg{width:20px;height:20px}
+.cards{display:grid;gap:10px}
+.card{display:flex;align-items:center;gap:14px;padding:10px;border-radius:22px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);border-left:8px solid var(--c)}
+.card img{width:72px;height:72px;border-radius:18px;object-fit:cover;flex:none;background:#fff}
+.card b{display:block;font-size:19px}.card small{display:block;color:var(--mute);font-size:14px}
+.card .go{background:var(--c)}
+.full{display:flex;flex-wrap:wrap;gap:8px}
+.full a{padding:10px 16px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);font-size:16px;min-height:44px;display:flex;align-items:center}
+.shop{display:block;text-align:center;margin:12px 0 0;padding:15px;border-radius:999px;background:light-dark(var(--navy),#24508a);color:#fff;font-size:18px}
+.foot{text-align:center;color:var(--mute);font-size:14px;margin:26px 16px 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="sky">
+    <img src="../logo.png" alt="Wonder Atlas Kids turtle logo">
+    <h1>Wonder Atlas Kids</h1>
+    <p>Printable picture atlases for curious kids aged 5 to 10</p>
+  </header>
+
+  <a class="play" href="../"><div><b>Play the free quiz game</b><span>Rocks, space, ocean and bugs. No sign-up.</span></div><span class="go" aria-hidden="true"></span></a>
+
+  <section class="sec">
+    <h2>Free printable samples</h2>
+    <div class="cards" id="samples"></div>
+  </section>
+
+  <section class="sec">
+    <h2>The full atlases</h2>
+    <div class="full" id="full"></div>
+    <a class="shop" href="https://whop.com/wonder-atlas-kids">See the whole shop: atlases, sticker packs and bundles</a>
+  </section>
+
+  <p class="foot">Instagram @wonderatlaskids · TikTok @wonder.atlas.kids</p>
+</div>
+<script>
+{
+const W="https://whop.com/wonder-atlas-kids/";
+const B=[
+ {n:"My Rocks and Minerals Atlas",s:"4 rocks and a quiz",img:"rocks-geode",c:"#c25b2a",r:"my-rocks-and-minerals-atlas"},
+ {n:"My Insect Atlas",s:"4 bugs and a beetle quiz",img:"bugs-morpho",c:"#4c9a2a",r:"my-insect-atlas"},
+ {n:"My Space Atlas",s:"4 moons and a quiz",img:"space-saturn",c:"#5446cd",r:"my-space-atlas"},
+ {n:"My Aqua Atlas",s:"4 water animals and a quiz",img:"ocean-clownfish",c:"#1489c7",r:"my-aqua-atlas"}];
+const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>';
+document.querySelector('.play .go').innerHTML=ARR;
+document.getElementById('samples').innerHTML=B.map(b=>`<a class="card" style="--c:${b.c}" href="${W+b.r}-free-sample"><img src="../${b.img}.jpg" alt=""><div><b>${b.n}</b><small>Free sample: ${b.s}</small></div><span class="go" aria-hidden="true">${ARR}</span></a>`).join('');
+document.getElementById('full').innerHTML=B.map(b=>`<a href="${W+b.r}">${b.n.replace('My ','')}</a>`).join('');
+}
+</script>
+</body>
+</html>
