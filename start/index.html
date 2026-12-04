@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wonder Atlas Kids: start here</title>
-<meta name="description" content="Free printable samples of every Wonder Atlas Kids book, a free photo quiz game for kids, and the full atlases.">
+<meta name="description" content="Free printable samples of every Wonder Atlas Kids book, a free photo quiz game for kids, the full atlases and sticker packs.">
 <style>
 /* One link for every bio: free samples per book, the free game, the shop. Brand: navy, sunshine yellow, teal, Fredoka. */
 @font-face{font-family:Fredoka;src:url(../Fredoka-600.ttf) format("truetype");font-weight:600;font-display:swap}
@@ -34,6 +34,9 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;text-wrap:balance}
 .card img{width:72px;height:72px;border-radius:18px;object-fit:cover;flex:none;background:#fff}
 .card b{display:block;font-size:19px}.card small{display:block;color:var(--mute);font-size:14px}
 .card .go{background:var(--c)}
+.books{display:grid;gap:10px}
+.book{padding:12px 14px;border-radius:20px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);border-left:8px solid var(--c)}
+.book b{display:block;font-size:18px;margin-bottom:8px}
 .full{display:flex;flex-wrap:wrap;gap:8px}
 .full a{padding:10px 16px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);font-size:16px;min-height:44px;display:flex;align-items:center}
 .shop{display:block;text-align:center;margin:12px 0 0;padding:15px;border-radius:999px;background:light-dark(var(--navy),#24508a);color:#fff;font-size:18px}
@@ -57,8 +60,8 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:700;text-wrap:balance}
   </section>
 
   <section class="sec">
-    <h2>The full atlases</h2>
-    <div class="full" id="full"></div>
+    <h2>Atlases and sticker packs</h2>
+    <div class="books" id="full"></div>
     <a class="shop" href="https://whop.com/wonder-atlas-kids">See the whole shop: atlases, sticker packs and bundles</a>
   </section>
 
@@ -75,7 +78,7 @@ const B=[
 const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>';
 document.querySelector('.play .go').innerHTML=ARR;
 document.getElementById('samples').innerHTML=B.map(b=>`<a class="card" style="--c:${b.c}" href="${W+b.r}-free-sample"><img src="../${b.img}.jpg" alt=""><div><b>${b.n}</b><small>Free sample: ${b.s}</small></div><span class="go" aria-hidden="true">${ARR}</span></a>`).join('');
-document.getElementById('full').innerHTML=B.map(b=>`<a href="${W+b.r}">${b.n.replace('My ','')}</a>`).join('');
+document.getElementById('full').innerHTML=B.map(b=>`<div class="book" style="--c:${b.c}"><b>${b.n}</b><div class="full"><a href="${W+b.r}">The atlas</a><a href="${W+b.r}-sticker-pack">Sticker pack</a><a href="${W+b.r}-sticker-bundle">Atlas + stickers bundle</a></div></div>`).join('');
 }
 </script>
 </body>
