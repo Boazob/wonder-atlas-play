@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wonder Atlas Play</title>
+<style>
+/* VOICE: a cheerful expedition guide for kids 5 to 10, short words, big praise
+   IDEA: four expeditions, one per atlas: a winding trail map of badges, a field notebook for answers, a sticker shelf of finds
+   PICTURE: the atlas photo, large, framed like a specimen card; the turtle explorer cheers from the notebook
+   COLOUR and TYPE: logo navy, sunshine yellow and teal; each world takes its book's accent; Fredoka 600/700
+   LAYOUT: one centred 560px column; a navy starry header; the answer bar sits at the bottom */
+@font-face{font-family:Fredoka;src:url(Fredoka-600.ttf) format("truetype");font-weight:600;font-display:swap}
+@font-face{font-family:Fredoka;src:url(Fredoka-700.ttf) format("truetype");font-weight:700;font-display:swap}
+:root{color-scheme:light dark;--navy:#0b2340;--sun:#ffc93c;--sund:#e0a514;--teal:#14a3a3;--tealD:#0d7f7f;--coral:#ff6f61;
+--w:#c25b2a;--ws:light-dark(#fdf1e6,#2a1c14);--wt:light-dark(#7a3816,#f6b48d);
+--bg:light-dark(#fffaf3,#0a1a30);--card:light-dark(#fff,#13294a);--line:light-dark(#efe2d2,#24406a);--ink:light-dark(#1d2a3d,#eef4ff);--mute:light-dark(#6d7686,#9fb0cc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[data-w=space]{--w:#5446cd;--ws:light-dark(#efeaff,#1f1b45);--wt:light-dark(#3b2fa8,#cbc3ff)}
+[data-w=ocean]{--w:#1489c7;--ws:light-dark(#e4f4fc,#0f2a3d);--wt:light-dark(#0b5f8f,#8fd3f5)}
+[data-w=bugs]{--w:#4c9a2a;--ws:light-dark(#eef8e8,#16291a);--wt:light-dark(#2f6d17,#a8e08c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 17px/1.45 Fredoka,"Varela Round",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:14px 26px;font-weight:700;font-size:19px;background:linear-gradient(180deg,#ffd75e,var(--sun));color:var(--navy);box-shadow:0 2px 0 var(--sund),0 8px 18px -8px rgba(224,165,20,.8),inset 0 2px 0 rgba(255,255,255,.55);transition:transform .14s cubic-bezier(.23,1,.32,1);min-height:54px;text-align:center;text-decoration:none}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:scale(.97)}
+.btn.alt{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn[disabled]{background:var(--line);color:var(--mute);box-shadow:none;cursor:default;transform:none}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+.scr{display:none;flex:1;flex-direction:column}.scr.on{display:flex}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<style>
+.sky{position:relative;background:radial-gradient(circle at 85% 20%,#1b3f6b 0,transparent 55%),var(--navy);color:#fff;padding:14px 16px 70px;overflow:hidden;border-radius:0 0 32px 32px}
+.sky::before{content:"";position:absolute;inset:0;background-image:radial-gradient(2px 2px at 12% 30%,#fff9 50%,#0000),radial-gradient(2px 2px at 40% 12%,#fff8 50%,#0000),radial-gradient(3px 3px at 70% 40%,#ffc93c 50%,#0000),radial-gradient(2px 2px at 90% 75%,#fff9 50%,#0000),radial-gradient(2px 2px at 25% 80%,#fff7 50%,#0000),radial-gradient(3px 3px at 55% 68%,#ff6f61 50%,#0000)}
+.sky::after{content:"";position:absolute;width:420px;height:150px;border:2px solid rgba(20,163,163,.55);border-radius:50%;right:-120px;bottom:-40px;transform:rotate(-12deg)}
+.top{position:relative;z-index:1;display:flex;align-items:center;gap:10px}
+.top img{width:42px;height:42px}.top b{flex:1;font-size:19px}
+.ico{border:0;background:rgba(255,255,255,.12);border-radius:14px;width:44px;height:44px;display:grid;place-items:center;color:#fff;flex:none}
+.ico svg{width:22px;height:22px}
+.hero{position:relative;z-index:1;display:flex;align-items:center;gap:14px;margin-top:16px}
+.hero img{width:clamp(100px,28vw,136px);flex:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4));animation:bob 3.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-2deg)}}
+.hero h1{font-size:clamp(26px,7vw,34px);color:var(--sun)}.hero p{margin:6px 0 0;font-size:17px;color:#d9e6ff}
+.wl{display:grid;gap:12px;margin:-46px 16px 0;position:relative;z-index:2}
+.wcard{display:flex;align-items:center;gap:14px;border:0;border-radius:24px;padding:12px;background:var(--card);box-shadow:0 12px 26px -18px rgba(11,35,64,.55),inset 0 0 0 2px var(--line);text-align:left;transition:transform .14s cubic-bezier(.23,1,.32,1)}
+.wcard:active{transform:scale(.98)}
+.wcard .pic{width:84px;height:84px;border-radius:20px;flex:none;background:var(--w) center/cover;box-shadow:inset 0 0 0 3px var(--w)}
+.wcard .t{display:block;font-size:22px;color:var(--wt)}.wcard p{margin:2px 0 6px;color:var(--mute);font-size:15px}
+.mini{display:flex;gap:4px}.mini i{width:14px;height:15px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--line)}.mini i.got{background:var(--sun)}
+.wcard .go{margin-left:auto;width:40px;height:40px;border-radius:50%;background:var(--w);color:#fff;display:grid;place-items:center;flex:none}
+.wcard .go svg{width:20px;height:20px}
+.note{color:var(--mute);font-size:14px;text-align:center;margin:16px 16px 26px}
+</style>
+<section class="scr on" id="home" aria-label="Choose a world">
+  <div class="sky">
+    <div class="top"><img src="logo.png" alt="Wonder Atlas Kids"><b>Wonder Atlas Play</b><button class="ico snd" aria-label="Sound on or off"></button></div>
+    <div class="hero"><img src="logo.png" alt=""><div><h1>Pick an expedition!</h1><p>Four worlds, 40 real wonders to find.</p></div></div>
+  </div>
+  <div class="wl" id="wl"></div>
+  <p class="note">Photos and facts from the Wonder Atlas Kids books. No sign-up and nothing collected: finds are saved only on this device.</p>
+</section>
+
+<style>
+.map{margin:-48px 16px 0;position:relative;z-index:2;background:var(--ws);border-radius:28px;padding:18px 18px 20px;box-shadow:0 14px 30px -18px rgba(11,35,64,.5);border:2px solid color-mix(in srgb,var(--w) 25%,transparent)}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mh h2{font-size:24px;color:var(--wt)}
+.chip{background:var(--w);color:#fff;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+.trail{position:relative;height:250px;margin:10px 0 14px}
+.trail svg.line{position:absolute;inset:0;width:100%;height:100%}
+.gem{position:absolute;width:50px;height:54px;margin:-27px 0 0 -25px;display:grid;place-items:center;font-size:17px;color:#fff}
+.gem svg{position:absolute;inset:0;width:100%;height:100%}
+.gem span{position:relative}
+.gem.todo{color:var(--mute)}.gem.next{animation:glow 1.8s ease-in-out infinite}
+@keyframes glow{50%{transform:scale(1.1)}}
+.ai{margin:12px 0 0;font-size:14px;color:var(--wt);background:var(--card);border-radius:14px;padding:8px 12px}
+</style>
+<section class="scr" id="world" aria-label="Expedition trail">
+  <div class="sky">
+    <div class="top"><button class="ico" id="home2" aria-label="All worlds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><b id="wtop"></b><button class="ico snd" aria-label="Sound on or off"></button></div>
+    <div class="hero"><img src="logo.png" alt=""><div><h1 id="hello"></h1><p id="sub"></p></div></div>
+  </div>
+  <div class="map">
+    <div class="mh"><h2 id="tname"></h2><span class="chip" id="best"></span></div>
+    <div class="trail" id="trail"></div>
+    <button class="btn" id="go"></button>
+    <p class="ai" id="ainote" hidden>The pictures in this world are AI-made pictures from My Aqua Atlas, not photos. The facts are real.</p>
+  </div>
+  <p class="note" id="wnote"></p>
+</section>
+
+<style>
+.bar{display:flex;align-items:center;gap:12px;padding:14px 16px 10px}
+.bar .ico{background:var(--card);color:var(--mute);box-shadow:inset 0 0 0 2px var(--line)}
+.peb{flex:1;display:flex;gap:5px}
+.peb i{flex:1;height:14px;border-radius:7px 9px 6px 8px;background:var(--line);transition:background .3s cubic-bezier(.23,1,.32,1)}
+.peb i.ok{background:var(--teal)}.peb i.no{background:var(--coral)}.peb i.now{background:var(--sun)}
+.cs{display:flex;align-items:center;gap:4px;color:var(--teal);font-weight:700;min-width:44px}
+.cs svg{width:22px;height:22px;fill:currentColor}.cs.off{color:var(--line)}
+.q{flex:1;display:flex;flex-direction:column;gap:14px;padding:4px 16px 190px}
+.q h1{font-size:clamp(24px,6.4vw,30px)}.q .hint{color:var(--mute);margin:-6px 0 0;font-size:16px}
+.spec{margin:0;background:var(--card);border-radius:22px;padding:10px;box-shadow:0 10px 24px -16px rgba(11,35,64,.6);transform:rotate(-1deg)}
+.ph{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#fff}.ph::before{content:"";position:absolute;inset:-24px;background:var(--src) center/cover;filter:blur(20px) saturate(1.1);opacity:.85}.ph img{position:relative;display:block;width:100%;height:100%;object-fit:contain}
+.spec figcaption{display:flex;justify-content:space-between;gap:8px;padding:8px 4px 0;font-size:13px;color:var(--mute)}
+.spec figcaption b{color:var(--w);white-space:nowrap}
+.spec figcaption span{text-align:right}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;border:0;border-radius:18px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);text-align:left;font-size:20px;min-height:60px;overflow:hidden;padding:0;transition:transform .14s cubic-bezier(.23,1,.32,1)}
+.opt:active{transform:scale(.98)}
+.opt .tab{align-self:stretch;width:50px;display:grid;place-items:center;background:var(--ws);color:var(--w);font-size:18px;flex:none}
+.opt .tx{padding:12px 16px}
+.opt.sel,.pick.sel{box-shadow:inset 0 0 0 3px var(--sun);background:light-dark(#fff8e1,#2c2a1c)}
+.opt.sel .tab{background:var(--sun);color:var(--navy)}
+.opt.right,.pick.right{box-shadow:inset 0 0 0 3px var(--teal);background:light-dark(#e3f7f5,#113a3d)}.opt.right .tab{background:var(--teal);color:#fff}
+.opt.wrong,.pick.wrong{box-shadow:inset 0 0 0 3px var(--coral);background:light-dark(#fff0ee,#3a1f24)}.opt.wrong .tab{background:var(--coral);color:#fff}
+.picks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pick{border:0;border-radius:20px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);padding:8px;display:flex;flex-direction:column;gap:6px}
+.pick img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 35%;border-radius:50%;background:#fff;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.15)}
+.pick span{font-size:15px;text-align:center;min-height:2.6em;display:grid;place-items:center}
+.cr{font-size:13px;color:var(--mute);margin:-6px 0 0;text-align:center}
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--line)}
+.dock .in{max-width:560px;margin:0 auto;padding:14px 16px calc(16px + env(safe-area-inset-bottom))}
+.nb{display:none;position:relative;gap:12px;align-items:flex-start;margin:6px 0 14px;padding:14px 14px 14px 16px;border-radius:18px;background:var(--card);background-image:repeating-linear-gradient(transparent 0 27px,rgba(20,163,163,.14) 27px 28px);border-left:6px solid var(--k);box-shadow:0 6px 18px -10px rgba(11,35,64,.5)}
+.nb img{width:56px;height:56px;flex:none}
+.nb h3{font-size:22px;color:var(--k)}.nb p{margin:4px 0 0;font-size:16px}
+.stamp{position:absolute;right:10px;top:-14px;transform:rotate(8deg);border:3px solid var(--k);color:var(--k);background:var(--card);border-radius:10px;padding:2px 10px;font-size:14px;letter-spacing:.04em}
+.dock.ok .nb{display:flex;--k:var(--tealD)}.dock.no .nb{display:flex;--k:#d9493d}
+.dock.ok .nb,.dock.no .nb{animation:up .22s cubic-bezier(.23,1,.32,1)}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+@media(max-width:380px){.pick span{font-size:13px}.opt{font-size:18px}}
+</style>
+<section class="scr" id="play" aria-label="Quiz">
+  <div class="bar"><button class="ico" id="quit" aria-label="Back to the trail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="peb" id="peb" aria-label="Progress"></div>
+    <div class="cs off" id="cs" aria-label="Streak"><svg viewBox="0 0 24 24"><path d="M7 3h10l4 6-9 12L3 9z"/></svg><span id="sk">0</span></div></div>
+  <div class="q" id="q"></div>
+  <div class="dock" id="dock"><div class="in">
+    <div class="nb" aria-live="polite"><span class="stamp" id="stamp"></span><img src="logo.png" alt=""><div><h3 id="fbh"></h3><p id="fbp"></p></div></div>
+    <button class="btn" id="chk" disabled>Check my answer</button></div></div>
+</section>
+
+<style>
+.end{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:0 0 30px}
+.end .sky{width:100%;padding:22px 16px 90px;text-align:center}
+.badge{position:relative;z-index:1;width:150px;height:150px;margin:0 auto;display:grid;place-items:center;border-radius:50%;background:repeating-conic-gradient(#ffc93c 0 10deg,#ffdf80 10deg 20deg);animation:hop .5s cubic-bezier(.34,1.56,.64,1)}
+.badge img{width:116px}
+@keyframes hop{from{transform:scale(.85);opacity:0}}
+.end .sky h1{position:relative;z-index:1;margin-top:14px;font-size:clamp(28px,8vw,38px);color:var(--sun)}
+.gems{display:flex;gap:10px;justify-content:center;margin-top:-62px;position:relative;z-index:2}
+.gems svg{width:60px;height:60px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+.gems .lit{animation:pop .4s cubic-bezier(.34,1.56,.64,1) both}.gems .lit:nth-child(2){animation-delay:.15s}.gems .lit:nth-child(3){animation-delay:.3s}
+@keyframes pop{from{transform:scale(.6) rotate(-20deg);opacity:0}}
+.sum{margin:0 16px;font-size:18px}
+.shelf{width:calc(100% - 32px);background:var(--ws);border-radius:24px;padding:14px}
+.shelf h3{font-size:19px;color:var(--wt);margin-bottom:10px}
+.stk{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.stk figure{margin:0}.stk img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 6px rgba(0,0,0,.18);background:#fff}
+.stk figure.miss img{filter:grayscale(1);opacity:.35}
+.stk figcaption{font-size:13px;margin-top:3px;color:var(--mute);line-height:1.15}
+.shop{width:calc(100% - 32px);border-radius:24px;padding:16px;text-align:left;display:flex;gap:14px;align-items:center;background:var(--card);box-shadow:inset 0 0 0 2px var(--line)}
+.shop img{width:62px;flex:none}.shop h3{font-size:19px}.shop p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.acts{display:grid;gap:10px;width:calc(100% - 32px)}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+<section class="scr" id="end" aria-label="Results">
+  <div class="end">
+    <div class="sky"><div class="badge"><img src="logo.png" alt="Wonder Atlas Kids turtle"></div><h1 id="eh"></h1></div>
+    <div class="gems" id="gems"></div>
+    <p class="sum" id="sum"></p>
+    <div class="shelf"><h3 id="shh"></h3><div class="stk" id="stk"></div></div>
+    <div class="shop"><img src="logo.png" alt=""><div><h3 id="shoph"></h3><p id="shopp"></p></div></div>
+    <div class="acts"><a class="btn" id="shopa" href="https://whop.com/wonder-atlas-kids" target="_blank" rel="noopener">See the atlas and free sample</a>
+      <div class="row"><button class="btn alt" id="again">Play again</button><button class="btn alt" id="cred">Photo credits</button></div>
+      <button class="btn alt" id="others">Try another world</button></div>
+  </div>
+</section>
+
+<style>
+.cl{padding:14px 16px 30px}.cl .ico{background:var(--card);color:var(--mute);box-shadow:inset 0 0 0 2px var(--line)}
+.cl ul{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.cl li{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:8px;font-size:15px;box-shadow:inset 0 0 0 2px var(--line)}
+.cl li img{width:52px;height:52px;object-fit:cover;border-radius:50%;flex:none;background:#fff}
+.cl li b{display:block;font-size:16px}
+.cl p{color:var(--mute);font-size:14px;text-align:center}
+</style>
+<section class="scr" id="credits" aria-label="Picture credits">
+  <div class="cl"><div class="top"><button class="ico" id="back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>Picture credits</b></div>
+    <ul id="cls"></ul>
+    <p id="clnote"></p></div>
+</section>
+</div>
+
+<script>
+{
+const W={
+rocks:{title:"Rocks and Gems",hero:"Rock Explorer",sub:"Find 10 real rocks and gems along the trail!",trail:"Rocks and Gems trail",noun:"rocks and gems",start:"Start the expedition",
+ book:"My Rocks and Minerals Atlas",shopH:"Meet all 70 rocks, gems and minerals",shop:"https://whop.com/wonder-atlas-kids",shelf:"Your rock sticker shelf",
+ yes:["You found it!","Super spotting!","Rock star!","Brilliant!","Sharp eyes!"],stamps:["FOUND IT","NICE ONE","GEM!","YES!","SPOTTED"],
+ note:"Photos via Wikimedia Commons and the USGS, some cropped. CC BY and CC BY-SA licences allow reuse with credit.",
+ R:{pumice:{n:"Pumice",c:"James St. John, CC BY 2.0"},obsidian:{n:"Obsidian",c:"USGS, public domain (cropped)"},geode:{n:"Geode",c:"James St. John, CC BY 2.0"},pyrite:{n:"Pyrite",c:"Didier Descouens, CC BY-SA 4.0"},gold:{n:"Gold",c:"Bryan Barnes, CC BY-SA 4.0 (cropped)"},fulgurite:{n:"Fulgurite",c:"James St. John, CC BY 2.0"},amethyst:{n:"Amethyst",c:"James St. John, CC BY 2.0"},meteorite:{n:"Meteorite",c:"Raimond Spekking, CC BY-SA 4.0"},amber:{n:"Amber",c:"Zacharie Grossen, CC BY-SA 4.0"},diamond:{n:"Diamond",c:"Tõnu Pani, CC BY 4.0"}},
+ Q:[
+ {t:"name",r:"pumice",h:"Which rock is this?",hint:"Clue: it is full of tiny air bubbles.",o:["Pumice","Granite","Chalk"],f:"Pumice is so full of air bubbles that it floats! After big eruptions, rafts of pumice drift across whole oceans."},
+ {t:"pick",r:"obsidian",h:"Which one is volcanic glass?",hint:"Clue: lava that cooled in a flash.",o:["obsidian","pumice","amber"],f:"Obsidian is lava that cooled so fast it turned to glass. A fresh edge can be sharper than a surgeon's steel knife."},
+ {t:"name",r:"geode",h:"What is this rock with a hidden cave inside?",o:["Meteorite","Geode","Pearl"],f:"A geode looks plain outside, but water left sparkling crystals inside. Some amethyst geodes are taller than a grown-up!"},
+ {t:"name",r:"pyrite",h:"This shiny cube fooled lots of miners. What is it?",hint:"Clue: its nickname is fool's gold.",o:["Gold","Copper","Pyrite"],f:"Pyrite's name comes from the Greek word for fire, because it makes sparks when you strike it with steel."},
+ {t:"pick",r:"gold",hide:1,h:"Which one is real gold?",o:["pyrite","gold","amber"],f:"Real gold is soft and never rusts. All the gold ever mined would fit in a cube about 22 metres wide."},
+ {t:"name",r:"fulgurite",h:"Lightning made these! What are they?",o:["Fulgurite","Coal","Petrified wood"],f:"When lightning strikes sand, it melts it into hollow glass tubes. A lightning bolt is about five times hotter than the surface of the Sun!"},
+ {t:"name",r:"amethyst",h:"Which gem is this?",o:["Tanzanite","Amethyst","Fluorite"],f:"Amethyst is purple quartz. The colour comes from tiny bits of iron, and it can fade if left in strong sunlight."},
+ {t:"name",r:"meteorite",h:"Which rock is this?",hint:"Clue: it came from far, far away.",o:["Moon rock","Hematite","Meteorite"],f:"Some meteorites are older than the Earth. The biggest ever found, in Namibia, weighs about 60 tonnes."},
+ {t:"name",r:"amber",h:"There's a bug inside! What is this?",o:["Amber","Topaz","Opal"],f:"Amber isn't a stone at all. It's tree sap that hardened over millions of years, sometimes trapping insects inside."},
+ {t:"pick",r:"diamond",h:"Which one is the hardest thing in nature?",o:["amethyst","diamond","pumice"],f:"Diamond is the hardest natural material on Earth. It's made of carbon, the same stuff as the 'lead' in your pencil!"}]},
+space:{title:"Space",hero:"Space Mission",sub:"Spot 10 real wonders of space!",trail:"Space mission map",noun:"space wonders",start:"Launch the mission",
+ book:"My Space Atlas",shopH:"Meet 60 wonders of space",shop:"https://whop.com/wonder-atlas-kids/my-space-atlas",shelf:"Your space sticker shelf",
+ yes:["Out of this world!","Stellar!","You spotted it!","Brilliant!","Super star!"],stamps:["SPOTTED","STELLAR","WOW!","YES!","MISSION OK"],
+ note:"Space photos from NASA, ESA, CSA, STScI, JPL-Caltech and the EHT Collaboration, as credited in My Space Atlas. Some are cropped.",
+ R:{mars:{n:"Mars",c:"NASA, ESA and partners"},jupiter:{n:"Jupiter",c:"NASA, ESA and partners"},saturn:{n:"Saturn",c:"NASA, ESA and partners"},uranus:{n:"Uranus",c:"NASA, ESA and partners"},moon:{n:"The Moon",c:"NASA, ESA and partners"},phobos:{n:"Phobos",c:"NASA, ESA and partners"},io:{n:"Io",c:"NASA, ESA and partners"},europa:{n:"Europa",c:"NASA, ESA and partners"},ganymede:{n:"Ganymede",c:"NASA, ESA and partners"},halley:{n:"Halley's Comet",c:"NASA, ESA and partners"},blackhole:{n:"Black hole",c:"EHT Collaboration"},crab:{n:"Crab Nebula",c:"NASA, ESA and partners"},pillars:{n:"Pillars of Creation",c:"NASA, ESA, CSA, STScI"},deepfield:{n:"Hubble Deep Field",c:"NASA, ESA and partners"},apollo:{n:"Apollo 11",c:"NASA, ESA and partners"},perseverance:{n:"Perseverance",c:"NASA, ESA and partners"}},
+ Q:[
+ {t:"name",r:"mars",h:"Which planet is this?",hint:"Clue: it is called the red planet.",o:["Mars","Jupiter","Venus"],f:"Mars gets its red colour from rusty dust. It has the biggest volcano in the solar system, 2.5 times as tall as Mount Everest!"},
+ {t:"pick",r:"saturn",h:"Which planet could float in a giant bathtub?",o:["jupiter","saturn","uranus"],f:"Saturn is so light for its size that it could float in a giant bathtub of water. Its rings are billions of pieces of ice and rock."},
+ {t:"name",r:"jupiter",h:"This planet has a storm wider than the whole Earth. Which is it?",o:["Saturn","Neptune","Jupiter"],f:"Jupiter is the biggest planet of all. Its Great Red Spot is a storm wider than the whole Earth."},
+ {t:"pick",r:"moon",hide:1,h:"Which one is our Moon?",o:["ganymede","phobos","moon"],f:"Twelve astronauts have walked on the Moon. Their footprints can last for millions of years, because there is no wind to blow them away."},
+ {t:"name",r:"io",h:"Which moon looks a bit like a pizza?",o:["Io","Europa","Ganymede"],f:"Io is a moon of Jupiter with hundreds of volcanoes. Nowhere else in the solar system has more eruptions!"},
+ {t:"name",r:"halley",h:"What is this bright visitor in the sky?",o:["Halley's Comet","Vesta","Ceres"],f:"Halley's Comet comes back about every 76 years. Its next visit is in 2061. How old will you be?"},
+ {t:"pick",r:"crab",h:"Which one is the cloud left after a star exploded?",o:["pillars","deepfield","crab"],f:"People in China saw the Crab Nebula's star explode in 1054. It was bright enough to see in the daytime for weeks!"},
+ {t:"name",r:"apollo",h:"Which mission first landed people on the Moon?",o:["Apollo 11","Voyager 1","Space Shuttle"],f:"Apollo 11 landed in 1969. Neil Armstrong was the first person to step onto the Moon, and Buzz Aldrin, in this photo, came next."},
+ {t:"name",r:"perseverance",h:"This car-sized robot explores Mars. What is it called?",o:["Juno","Perseverance","Voyager 1"],f:"Perseverance drills Martian rocks. It carried a little helicopter called Ingenuity, the first helicopter to fly on another planet."},
+ {t:"name",r:"blackhole",h:"Nothing can escape this, not even light! What is it?",o:["Black hole","Ring Nebula","Sombrero Galaxy"],f:"This is the first ever photo of a black hole, shown in 2019. It weighs over 6 billion Suns!"}]},
+ocean:{title:"Ocean",hero:"Ocean Dive",sub:"Meet 10 amazing sea animals on your dive!",trail:"Ocean dive map",noun:"sea animals",start:"Start the dive",
+ book:"My Aqua Atlas",shopH:"Meet more ocean animals",shop:"https://whop.com/wonder-atlas-kids/my-aqua-atlas",shelf:"Your ocean sticker shelf",ai:true,
+ yes:["Splashing!","You found it!","Fin-tastic!","Brilliant!","Super diver!"],stamps:["FOUND IT","SPLASH!","PEARL!","YES!","SPOTTED"],
+ note:"The pictures in this world are AI-made pictures (Canva AI) from My Aqua Atlas, not photos. The facts are real.",
+ R:Object.fromEntries([["bluewhale","Blue whale"],["whaleshark","Whale shark"],["orca","Orca"],["clownfish","Clownfish"],["parrotfish","Parrotfish"],["bluetang","Blue tang"],["penguin","Emperor penguin"],["narwhal","Narwhal"],["walrus","Walrus"],["polarbear","Polar bear"],["seaotter","Sea otter"],["anglerfish","Anglerfish"],["axolotl","Axolotl"],["octopus","Octopus"],["pufferfish","Pufferfish"]].map(([k,n])=>[k,{n,c:"AI picture, My Aqua Atlas"}])),
+ Q:[
+ {t:"pick",r:"bluewhale",h:"Which is the biggest animal that has ever lived?",o:["whaleshark","orca","bluewhale"],f:"The blue whale is the biggest animal ever. It gulps huge mouthfuls of water and sieves out tiny krill."},
+ {t:"name",r:"clownfish",h:"Which fish lives among stinging sea anemones?",o:["Clownfish","Blue tang","Parrotfish"],f:"A slimy coat keeps the clownfish safe from stings. All clownfish are born male, and the biggest one in a group can turn into a female."},
+ {t:"pick",r:"parrotfish",h:"Which fish poops out sand?",hint:"Clue: it has a beak like a parrot.",o:["clownfish","parrotfish","bluetang"],f:"Much of the white sand on tropical beaches comes from parrotfish. They also sleep in a bubble of slime!"},
+ {t:"name",r:"narwhal",h:"Which whale is called the unicorn of the sea?",o:["Beluga whale","Narwhal","Orca"],f:"The narwhal's tusk is really a tooth, and it can grow up to 3 metres long."},
+ {t:"name",r:"octopus",h:"This clever animal can squeeze through tiny gaps. What is it?",o:["Octopus","Giant squid","Cuttlefish"],f:"An octopus has three hearts and blue blood. It can squeeze its soft body through tiny gaps."},
+ {t:"pick",r:"seaotter",h:"Which animal holds hands while it sleeps?",o:["walrus","seaotter","polarbear"],f:"Sea otters hold hands while they sleep so they don't drift apart. They even use stones to crack open shells."},
+ {t:"name",r:"anglerfish",h:"This deep-sea fish has a glowing fishing rod on its head. What is it?",o:["Gulper eel","Anglerfish","Frilled shark"],f:"The glowing tip of the anglerfish's rod pulls hungry animals close to its huge mouth. Scientists call the rod an illicium, and its glowing tip is the lure."},
+ {t:"name",r:"penguin",h:"Which bird keeps its egg warm on its feet?",o:["Emperor penguin","Atlantic puffin","Shoebill"],f:"Emperor penguin dads keep the egg warm on their feet for about two months, without eating!"},
+ {t:"name",r:"axolotl",h:"Which smiley animal has frilly pink gills?",o:["Mudskipper","Axolotl","African lungfish"],f:"The axolotl is a salamander that stays in the water its whole life. It can even regrow its legs!"},
+ {t:"name",r:"pufferfish",h:"Which fish blows up into a spiky ball?",o:["Pufferfish","Lionfish","Sea urchin"],f:"When a pufferfish is in danger, it gulps water and blows up into a spiky ball."}]},
+bugs:{title:"Bugs",hero:"Bug Hunt",sub:"Track down 10 real minibeasts!",trail:"Leaf trail",noun:"bugs",start:"Start the bug hunt",
+ book:"My Insect Atlas",shopH:"Meet all 70 bugs",shop:"https://whop.com/wonder-atlas-kids",shelf:"Your bug sticker shelf",
+ yes:["Bug-tastic!","You found it!","Super spotting!","Brilliant!","Sharp eyes!"],stamps:["FOUND IT","BUZZ!","NICE ONE","YES!","SPOTTED"],
+ note:"Photos via Wikimedia Commons, as credited in My Insect Atlas. CC BY and CC BY-SA licences allow reuse with credit.",
+ R:{ladybird:{n:"Ladybird",c:"Quartl, CC BY-SA 3.0"},firefly:{n:"Firefly",c:"Bruce Marlin, CC BY-SA 2.5"},monarch:{n:"Monarch butterfly",c:"Thomas Bresson, CC BY 2.0"},morpho:{n:"Blue morpho",c:"Didier Descouens, CC BY-SA 4.0"},peacock:{n:"Peacock butterfly",c:"Charles J. Sharp, CC BY-SA 3.0"},glasswing:{n:"Glasswing butterfly",c:"David Tiller, CC BY-SA 3.0"},atlasmoth:{n:"Atlas moth",c:"Quartl, CC BY-SA 3.0"},honeybee:{n:"Honeybee",c:"Andreas Trepte, CC BY-SA 2.5"},orchid:{n:"Orchid mantis",c:"Luc Viatour, CC BY-SA 3.0"},stick:{n:"Stick insect",c:"Fritz Geller-Grimm and Felix Grimm, CC BY-SA 2.5"},leaf:{n:"Leaf insect",c:"Bernard Dupont, CC BY-SA 2.0"},dragonfly:{n:"Dragonfly",c:"Charles J. Sharp, CC BY-SA 4.0"},peacockspider:{n:"Peacock spider",c:"Jürgen Otto, CC BY-SA 2.0"}},
+ Q:[
+ {t:"name",r:"ladybird",h:"Which beetle is this?",o:["Ladybird","Stag beetle","Jewel beetle"],f:"Gardeners love ladybirds. One ladybird can eat about 5,000 aphids in its lifetime!"},
+ {t:"pick",r:"glasswing",hide:1,h:"Which butterfly has see-through wings?",o:["monarch","glasswing","peacock"],f:"The glasswing's clear wings make it very hard for birds to spot. Tiny bumps stop the wings shining in the light."},
+ {t:"name",r:"firefly",h:"This beetle makes its own light! What is it?",o:["Jewel beetle","Firefly","Great diving beetle"],f:"Fireflies are beetles, not flies. On summer nights they flash to find each other, and each kind has its own pattern."},
+ {t:"name",r:"honeybee",h:"Which bee is this?",hint:"Clue: it lives in a hive with thousands of others.",o:["Honeybee","Bumblebee","Carpenter bee"],f:"Bees show each other where flowers are with a waggle dance!"},
+ {t:"name",r:"morpho",h:"Which butterfly is this?",o:["Swallowtail butterfly","Blue morpho","Painted lady"],f:"The blue morpho's wings have no blue colouring at all. Tiny scales bounce the light to look blue!"},
+ {t:"pick",r:"orchid",hide:1,h:"Which bug looks like a flower?",o:["stick","leaf","orchid"],f:"The orchid mantis looks so much like a flower that insects come to visit it, and then get caught!"},
+ {t:"name",r:"stick",h:"Which bug is this?",hint:"Clue: it sways in the wind to trick birds.",o:["Leaf insect","Stick insect","Praying mantis"],f:"The longest insect ever found is a stick insect 64 cm long. That's longer than your arm!"},
+ {t:"name",r:"atlasmoth",h:"Its wing tips look like snake heads. What is it?",o:["Atlas moth","Luna moth","Silk moth"],f:"The atlas moth is one of the biggest moths in the world. The adult has no working mouth, so it lives only one to two weeks."},
+ {t:"name",r:"dragonfly",h:"Which fast flyer catches insects in mid-air?",o:["Damselfly","Mayfly","Dragonfly"],f:"Dragonflies catch up to 95% of the prey they chase. They are some of the best hunters on Earth!"},
+ {t:"pick",r:"peacockspider",hide:1,h:"Which one is NOT an insect?",hint:"Clue: count the legs. Insects have six.",o:["ladybird","peacockspider","honeybee"],f:"The peacock spider has eight legs, so it is not an insect. It is about the size of a grain of rice and dances to show off!"}]}
+};
+const ORDER=["rocks","space","ocean","bugs"],COVER={rocks:"geode",space:"saturn",ocean:"clownfish",bugs:"morpho"};
+const $=id=>document.getElementById(id);
+const GEM=(fill,edge)=>`<svg viewBox="0 0 50 54"><path d="M25 2l21 12v26L25 52 4 40V14z" fill="${fill}" stroke="${edge}" stroke-width="3"/><path d="M25 2v14M4 14l21 2 21-2" stroke="rgba(255,255,255,.45)" stroke-width="2" fill="none"/></svg>`;
+const BIG=c=>`<svg viewBox="0 0 24 24" class="${c}"><path d="M7 3h10l4 6-9 12L3 9z" fill="${c?'#ffc93c':'#c9d3e2'}" stroke="${c?'#e0a514':'#aeb9cb'}" stroke-width="1.2"/><path d="M3 9h18M9 3l3 6 3-6M12 9v12" stroke="rgba(255,255,255,.6)" stroke-width="1" fill="none"/></svg>`;
+const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>';
+const SPK=['<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>','<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'];
+const store={get(k,d){try{const v=localStorage.getItem('wap-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('wap-'+k,JSON.stringify(v))}catch(e){}}};
+(()=>{const old=store.get('best',null);if(old&&!store.get('best-rocks',null))store.set('best-rocks',old)})();
+let snd=store.get('sound',true),ac=null;
+function tone(fs,d=.12,type='sine',vol=.18){if(!snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*d;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d*1.8);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d*2)})}catch(e){}}
+function sndUI(){document.querySelectorAll('.snd').forEach(b=>{b.innerHTML=SPK[snd?0:1];b.setAttribute('aria-pressed',snd)})}
+document.querySelectorAll('.snd').forEach(b=>b.onclick=()=>{snd=!snd;store.set('sound',snd);sndUI();tone([660])});
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+const img=(w,k)=>`${w}-${k}.jpg`;
+let cw='rocks',X=W.rocks;
+function setWorld(w){cw=w;X=W[w];$('app').dataset.w=w}
+function home(){$('app').dataset.w='';
+ $('wl').innerHTML=ORDER.map(w=>{const x=W[w],b=store.get('best-'+w,null),found=(b&&b.found)||[];
+  return `<button class="wcard" data-w="${w}" data-go="${w}"><span class="pic" style="background-image:url(${img(w,COVER[w])})"></span><span><b class="t">${x.title}</b><p>${x.hero}${x.ai?' · AI pictures':''}</p><span class="mini">${x.Q.map(q=>`<i class="${found.includes(q.r)?'got':''}"></i>`).join('')}</span></span><span class="go">${ARR}</span></button>`}).join('');
+ $('wl').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{setWorld(b.dataset.go);trail()});
+ show('home')}
+const PTS=[[12,86],[31,66],[50,82],[70,62],[88,78],[80,44],[60,28],[40,42],[20,26],[40,8]];
+function trail(){const best=store.get('best-'+cw,null),found=(best&&best.found)||[],Q=X.Q,R=X.R;
+ const d=PTS.map((p,k)=>(k?'L':'M')+p[0]+' '+p[1]).join(' '),nextK=Q.findIndex(q=>!found.includes(q.r));
+ $('trail').innerHTML=`<svg class="line" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="currentColor" style="color:var(--w)" stroke-opacity=".5" stroke-dasharray="6 6" vector-effect="non-scaling-stroke" stroke-width="3" stroke-linecap="round"/></svg>`+
+  PTS.map((p,k)=>{const r=Q[k].r,got=found.includes(r),nx=k===nextK;return `<div class="gem ${got?'':nx?'next':'todo'}" style="left:${p[0]}%;top:${p[1]}%" aria-label="Find ${k+1}${got?', found '+R[r].n:''}">${got?GEM('#ffc93c','#e0a514'):nx?GEM('var(--w)','var(--wt)'):GEM('var(--card)','var(--line)')}<span>${k+1}</span></div>`}).join('');
+ $('wtop').textContent=X.title;$('tname').textContent=X.trail;
+ $('best').textContent=best?`Best: ${best.score} of 10`:'10 finds';
+ $('go').textContent=best?'Explore again':X.start;
+ const all=best&&best.score===10;
+ $('hello').textContent=all?'Master explorer!':X.hero;$('sub').textContent=all?'You found all 10. Can you do it again?':X.sub;
+ $('ainote').hidden=!X.ai;$('wnote').textContent=`Facts from ${X.book}.`;
+ show('world')}
+let i,score,streak,bestStreak,choice,phase,order,res;
+function shuf(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[a[k],a[j]]=[a[j],a[k]]}return a}
+function start(){i=0;score=0;streak=0;bestStreak=0;res=[];show('play');tone([523,659,784],.09);render()}
+function peb(){$('peb').innerHTML=X.Q.map((_,k)=>`<i class="${k<res.length?(res[k]?'ok':'no'):k===i?'now':''}"></i>`).join('')}
+function render(){const q=X.Q[i],R=X.R;choice=null;phase='pick';order=shuf(q.o);peb();
+ $('sk').textContent=streak;$('cs').classList.toggle('off',streak<2);
+ const hint=q.hint?`<p class="hint">${q.hint}</p>`:'',lab=X.ai?'Picture':'Photo';
+ if(q.t==='name'){$('q').innerHTML=`<h1>${q.h}</h1>${hint}<figure class="spec"><div class="ph" style="--src:url(${img(cw,q.r)})"><img src="${img(cw,q.r)}" alt="Mystery picture"></div><figcaption><b>Specimen ${i+1}</b><span>${lab}: ${R[q.r].c}</span></figcaption></figure><div class="opts">${order.map((o,k)=>`<button class="opt" data-v="${o}"><span class="tab">${'ABC'[k]}</span><span class="tx">${o}</span></button>`).join('')}</div>`}
+ else{$('q').innerHTML=`<h1>${q.h}</h1>${hint}<div class="picks">${order.map((o,k)=>`<button class="pick" data-v="${o}"><img src="${img(cw,o)}" alt="${q.hide?'Picture '+'ABC'[k]:R[o].n}"><span>${'ABC'[k]}${q.hide?'':'. '+R[o].n}</span></button>`).join('')}</div><p class="cr" id="pcr">${X.ai?'AI pictures from My Aqua Atlas':q.hide?'Names and photo credits appear after you check.':'Photos: '+[...new Set(order.map(o=>R[o].c))].join(' · ')}</p>`}
+ $('q').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>pick(b));
+ $('dock').className='dock';$('chk').textContent='Check my answer';$('chk').disabled=true}
+function pick(b){if(phase!=='pick')return;$('q').querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('sel',x===b));choice=b.dataset.v;$('chk').disabled=false;tone([440],.05,'triangle',.08)}
+function check(){const q=X.Q[i],R=X.R,ans=q.t==='name'?R[q.r].n:q.r,ok=choice===ans;phase='done';res.push(ok);
+ if(q.t==='pick'){$('q').querySelectorAll('.pick').forEach((x,k)=>{x.querySelector('span').textContent='ABC'[k]+'. '+R[x.dataset.v].n;x.querySelector('img').alt=R[x.dataset.v].n});if(!X.ai)$('pcr').textContent='Photos: '+[...new Set(order.map(o=>R[o].c))].join(' · ')}
+ $('q').querySelectorAll('[data-v]').forEach(x=>{x.classList.remove('sel');if(x.dataset.v===ans)x.classList.add('right');else if(x.dataset.v===choice)x.classList.add('wrong')});
+ if(ok){score++;streak++;bestStreak=Math.max(bestStreak,streak);tone([784,1047,1319],.08)}else{streak=0;tone([392,330],.14,'triangle',.12)}
+ $('sk').textContent=streak;$('cs').classList.toggle('off',streak<2);peb();
+ const nm=R[q.r].n;$('fbh').textContent=ok?X.yes[i%X.yes.length]:`Nearly! The answer is ${nm}.`;
+ $('stamp').textContent=ok?X.stamps[i%X.stamps.length]:'FIELD NOTE';
+ $('fbp').textContent=q.f;$('dock').className='dock '+(ok?'ok':'no');$('chk').textContent='Keep exploring'}
+function next(){i++;if(i<X.Q.length)render();else finish()}
+function finish(){const Q=X.Q,R=X.R,gems=score===10?3:score>=7?2:1,found=Q.filter((q,k)=>res[k]).map(q=>q.r),prev=store.get('best-'+cw,null);
+ store.set('best-'+cw,{score:Math.max(score,prev?prev.score:0),found:[...new Set([...found,...((prev&&prev.found)||[])])]});
+ $('eh').textContent=score===10?'Master explorer!':score>=7?'Expedition complete!':'Great exploring!';
+ $('gems').innerHTML=[0,1,2].map(k=>BIG(k<gems?'lit':'')).join('');
+ $('sum').textContent=`You found ${score} of 10 ${X.noun}. Best streak: ${bestStreak}.`;
+ $('shh').textContent=X.shelf;
+ $('stk').innerHTML=Q.map((q,k)=>`<figure class="${res[k]?'':'miss'}"><img src="${img(cw,q.r)}" alt="${R[q.r].n}${res[k]?'':' (not found yet)'}"><figcaption>${res[k]?R[q.r].n:'?'}</figcaption></figure>`).join('');
+ $('shoph').textContent=X.shopH;$('shopp').textContent=`Every fact here comes from ${X.book}. There is a free sample to try.`;$('shopa').href=X.shop;
+ show('end');tone([523,659,784,1047],.12)}
+function credits(){const used=new Set(X.Q.flatMap(q=>q.t==='pick'?q.o:[q.r]));
+ $('cls').innerHTML=[...used].map(k=>`<li><img src="${img(cw,k)}" alt=""><div><b>${X.R[k].n}</b>${X.R[k].c}</div></li>`).join('');
+ $('clnote').textContent=X.note;show('credits')}
+$('chk').onclick=()=>phase==='pick'?(choice&&check()):next();
+$('go').onclick=start;$('again').onclick=start;$('quit').onclick=trail;$('home2').onclick=home;$('others').onclick=home;
+$('cred').onclick=credits;$('back').onclick=()=>show('end');
+document.addEventListener('keydown',e=>{if(!$('play').classList.contains('on'))return;
+ const m={'1':0,'2':1,'3':2,a:0,b:1,c:2}[e.key.toLowerCase()];
+ if(m!==undefined&&phase==='pick'){const b=$('q').querySelectorAll('[data-v]')[m];if(b)pick(b)}
+ if(e.key==='Enter'&&!$('chk').disabled){e.preventDefault();$('chk').click()}});
+sndUI();home();
+}
+</script>
+</body>
+</html>
