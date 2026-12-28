@@ -26,6 +26,7 @@ h1,h2,h3{font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
 button{font:inherit;color:inherit;cursor:pointer}
 .btn{display:block;width:100%;border:0;border-radius:999px;padding:14px 26px;font-weight:700;font-size:19px;background:linear-gradient(180deg,#ffd75e,var(--sun));color:var(--navy);box-shadow:0 2px 0 var(--sund),0 8px 18px -8px rgba(224,165,20,.8),inset 0 2px 0 rgba(255,255,255,.55);transition:transform .14s cubic-bezier(.23,1,.32,1);min-height:54px;text-align:center;text-decoration:none}
 .btn:hover{transform:translateY(-1px)}.btn:active{transform:scale(.97)}
+.btn[hidden]{display:none}
 .btn.alt{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
 .btn[disabled]{background:var(--line);color:var(--mute);box-shadow:none;cursor:default;transform:none}
 :focus-visible{outline:3px solid var(--teal);outline-offset:3px}
@@ -91,6 +92,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="mh"><h2 id="tname"></h2><span class="chip" id="best"></span></div>
     <div class="trail" id="trail"></div>
     <button class="btn" id="go"></button>
+    <button class="btn alt" id="fresh" style="margin-top:10px" hidden>Start again from 1</button>
     <p class="ai" id="ainote" hidden></p>
   </div>
   <p class="note" id="wnote"></p>
@@ -296,6 +298,11 @@ const ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 const SPK=['<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>','<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'];
 const store={get(k,d){try{const v=localStorage.getItem('wap-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('wap-'+k,JSON.stringify(v))}catch(e){}}};
 (()=>{const old=store.get('best',null);if(old&&!store.get('best-rocks',null))store.set('best-rocks',old)})();
+/* unfinished quiz per world, kept for this browser session only */
+const run={get(w){try{const s=JSON.parse(sessionStorage.getItem('wap-run-'+w)),n=W[w].Q.length;return s&&Array.isArray(s.res)&&s.res.length>0&&s.res.length<=n?s:null}catch(e){return null}},
+ set(w,s){try{sessionStorage.setItem('wap-run-'+w,JSON.stringify(s))}catch(e){}},
+ clear(w){try{sessionStorage.removeItem('wap-run-'+w)}catch(e){}}};
+const stopAt=s=>s.res.length;
 let snd=store.get('sound',true),ac=null;
 function tone(fs,d=.12,type='sine',vol=.18){if(!snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*d;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d*1.8);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d*2)})}catch(e){}}
 function sndUI(){document.querySelectorAll('.snd').forEach(b=>{b.innerHTML=SPK[snd?0:1];b.setAttribute('aria-pressed',snd)})}
@@ -305,25 +312,27 @@ const img=(w,k)=>`${w}-${k}.jpg`,thumb=(w,k)=>W[w].art?`${w}-${k}-s.jpg`:img(w,k
 let cw='rocks',X=W.rocks;
 function setWorld(w){cw=w;X=W[w];$('app').dataset.w=w}
 function home(){$('app').dataset.w='';
- $('wl').innerHTML=ORDER.map(w=>{const x=W[w],b=store.get('best-'+w,null),found=(b&&b.found)||[];
-  return `<button class="wcard" data-w="${w}" data-go="${w}"><span class="pic" style="background-image:url(${thumb(w,COVER[w])})"></span><span><b class="t">${x.title}</b><p>${x.hero}${x.tag?' · '+x.tag:''}</p><span class="mini">${x.Q.map(q=>`<i class="${found.includes(q.r)?'got':''}"></i>`).join('')}</span></span><span class="go">${ARR}</span></button>`}).join('');
+ $('wl').innerHTML=ORDER.map(w=>{const x=W[w],b=store.get('best-'+w,null),found=(b&&b.found)||[],sv=run.get(w);
+  return `<button class="wcard" data-w="${w}" data-go="${w}"><span class="pic" style="background-image:url(${thumb(w,COVER[w])})"></span><span><b class="t">${x.title}</b><p>${sv?(stopAt(sv)<x.Q.length?`Carry on at question ${stopAt(sv)+1}`:'See your results'):x.hero+(x.tag?' · '+x.tag:'')}</p><span class="mini">${x.Q.map(q=>`<i class="${found.includes(q.r)?'got':''}"></i>`).join('')}</span></span><span class="go">${ARR}</span></button>`}).join('');
  $('wl').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{setWorld(b.dataset.go);trail()});
  show('home')}
 const PTS=[[12,86],[31,66],[50,82],[70,62],[88,78],[80,44],[60,28],[40,42],[20,26],[40,8]];
-function trail(){const best=store.get('best-'+cw,null),found=(best&&best.found)||[],Q=X.Q,R=X.R;
- const d=PTS.map((p,k)=>(k?'L':'M')+p[0]+' '+p[1]).join(' '),nextK=Q.findIndex(q=>!found.includes(q.r));
+function trail(){const best=store.get('best-'+cw,null),Q=X.Q,R=X.R,sv=run.get(cw),at=sv?stopAt(sv):-1,found=sv?Q.filter((q,k)=>sv.res[k]).map(q=>q.r):(best&&best.found)||[];
+ const d=PTS.map((p,k)=>(k?'L':'M')+p[0]+' '+p[1]).join(' '),nextK=sv?at:Q.findIndex(q=>!found.includes(q.r));
  $('trail').innerHTML=`<svg class="line" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="currentColor" style="color:var(--w)" stroke-opacity=".5" stroke-dasharray="6 6" vector-effect="non-scaling-stroke" stroke-width="3" stroke-linecap="round"/></svg>`+
   PTS.map((p,k)=>{const r=Q[k].r,got=found.includes(r),nx=k===nextK;return `<div class="gem ${got?'':nx?'next':'todo'}" style="left:${p[0]}%;top:${p[1]}%" aria-label="Find ${k+1}${got?', found '+R[r].n:''}">${got?GEM('#ffc93c','#e0a514'):nx?GEM('var(--w)','var(--wt)'):GEM('var(--card)','var(--line)')}<span>${k+1}</span></div>`}).join('');
  $('wtop').textContent=X.title;$('tname').textContent=X.trail;
  $('best').textContent=best?`Best: ${best.score} of 10`:'10 finds';
- $('go').textContent=best?'Explore again':X.start;
- const all=best&&best.score===10;
- $('hello').textContent=all?'Master explorer!':X.hero;$('sub').textContent=all?'You found all 10. Can you do it again?':X.sub;
+ $('go').textContent=sv?(at<Q.length?`Carry on: question ${at+1}`:'See your results'):best?'Explore again':X.start;$('fresh').hidden=!sv;
+ const all=!sv&&best&&best.score===10;
+ $('hello').textContent=all?'Master explorer!':X.hero;$('sub').textContent=all?'You found all 10. Can you do it again?':sv?`Welcome back! ${at} of ${Q.length} done so far.`:X.sub;
  $('ainote').hidden=!X.about;$('ainote').textContent=X.about||'';$('wnote').textContent=`Facts from ${X.book}.`;
  show('world')}
 let i,score,streak,bestStreak,choice,phase,order,res;
 function shuf(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[a[k],a[j]]=[a[j],a[k]]}return a}
-function start(){i=0;score=0;streak=0;bestStreak=0;res=[];show('play');tone([523,659,784],.09);render()}
+function resume(){const s=run.get(cw);if(!s)return start();res=s.res.slice();i=res.length;score=res.filter(Boolean).length;streak=s.streak||0;bestStreak=s.best||0;
+ if(i>=X.Q.length)return finish();show('play');tone([523,659,784],.09);render()}
+function start(){run.clear(cw);i=0;score=0;streak=0;bestStreak=0;res=[];show('play');tone([523,659,784],.09);render()}
 function peb(){$('peb').innerHTML=X.Q.map((_,k)=>`<i class="${k<res.length?(res[k]?'ok':'no'):k===i?'now':''}"></i>`).join('')}
 function render(){const q=X.Q[i],R=X.R;choice=null;phase='pick';order=shuf(q.o);peb();
  $('sk').textContent=streak;$('cs').classList.toggle('off',streak<2);
@@ -337,12 +346,13 @@ function check(){const q=X.Q[i],R=X.R,ans=q.t==='name'?R[q.r].n:q.r,ok=choice===
  if(q.t==='pick'){$('q').querySelectorAll('.pick').forEach((x,k)=>{x.querySelector('span').textContent='ABC'[k]+'. '+R[x.dataset.v].n;x.querySelector('img').alt=R[x.dataset.v].n});if(!X.ai)$('pcr').textContent=(X.art?'Art: ':'Photos: ')+[...new Set(order.map(o=>R[o].c))].join(' · ')}
  $('q').querySelectorAll('[data-v]').forEach(x=>{x.classList.remove('sel');if(x.dataset.v===ans)x.classList.add('right');else if(x.dataset.v===choice)x.classList.add('wrong')});
  if(ok){score++;streak++;bestStreak=Math.max(bestStreak,streak);tone([784,1047,1319],.08)}else{streak=0;tone([392,330],.14,'triangle',.12)}
+ run.set(cw,{res,streak,best:bestStreak});
  $('sk').textContent=streak;$('cs').classList.toggle('off',streak<2);peb();
  const nm=R[q.r].n;$('fbh').textContent=ok?X.yes[i%X.yes.length]:`Nearly! The answer is ${nm}.`;
  $('stamp').textContent=ok?X.stamps[i%X.stamps.length]:'FIELD NOTE';
  $('fbp').textContent=q.f;$('dock').className='dock '+(ok?'ok':'no');$('chk').textContent='Keep exploring'}
 function next(){i++;if(i<X.Q.length)render();else finish()}
-function finish(){const Q=X.Q,R=X.R,gems=score===10?3:score>=7?2:1,found=Q.filter((q,k)=>res[k]).map(q=>q.r),prev=store.get('best-'+cw,null);
+function finish(){run.clear(cw);const Q=X.Q,R=X.R,gems=score===10?3:score>=7?2:1,found=Q.filter((q,k)=>res[k]).map(q=>q.r),prev=store.get('best-'+cw,null);
  store.set('best-'+cw,{score:Math.max(score,prev?prev.score:0),found:[...new Set([...found,...((prev&&prev.found)||[])])]});
  $('eh').textContent=score===10?'Master explorer!':score>=7?'Expedition complete!':'Great exploring!';
  $('gems').innerHTML=[0,1,2].map(k=>BIG(k<gems?'lit':'')).join('');
@@ -355,7 +365,7 @@ function credits(){const used=new Set(X.Q.flatMap(q=>q.t==='pick'?q.o:[q.r]));
  $('cls').innerHTML=[...used].map(k=>`<li><img src="${thumb(cw,k)}" alt=""><div><b>${X.R[k].n}</b>${X.R[k].c}</div></li>`).join('');
  $('clnote').textContent=X.note;show('credits')}
 $('chk').onclick=()=>phase==='pick'?(choice&&check()):next();
-$('go').onclick=start;$('again').onclick=start;$('quit').onclick=trail;$('home2').onclick=home;$('others').onclick=home;
+$('go').onclick=resume;$('fresh').onclick=start;$('again').onclick=start;$('quit').onclick=trail;$('home2').onclick=home;$('others').onclick=home;
 $('cred').onclick=credits;$('back').onclick=()=>show('end');
 document.addEventListener('keydown',e=>{if(!$('play').classList.contains('on'))return;
  const m={'1':0,'2':1,'3':2,a:0,b:1,c:2}[e.key.toLowerCase()];
