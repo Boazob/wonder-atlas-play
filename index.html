@@ -6,7 +6,7 @@
 <title>Wonder Atlas Play</title>
 <style>
 /* VOICE: a cheerful expedition guide for kids 5 to 10, short words, big praise
-   IDEA: four expeditions, one per atlas: a winding trail map of badges, a field notebook for answers, a sticker shelf of finds
+   IDEA: five expeditions, one per atlas: a winding trail map of badges, a field notebook for answers, a sticker shelf of finds
    PICTURE: the atlas photo, large, framed like a specimen card; the turtle explorer cheers from the notebook
    COLOUR and TYPE: logo navy, sunshine yellow and teal; each world takes its book's accent; Fredoka 600/700
    LAYOUT: one centred 560px column; a navy starry header; the answer bar sits at the bottom */
@@ -19,6 +19,7 @@
 [data-w=space]{--w:#5446cd;--ws:light-dark(#efeaff,#1f1b45);--wt:light-dark(#3b2fa8,#cbc3ff)}
 [data-w=ocean]{--w:#1489c7;--ws:light-dark(#e4f4fc,#0f2a3d);--wt:light-dark(#0b5f8f,#8fd3f5)}
 [data-w=bugs]{--w:#4c9a2a;--ws:light-dark(#eef8e8,#16291a);--wt:light-dark(#2f6d17,#a8e08c)}
+[data-w=dino]{--w:#d11e1e;--ws:light-dark(#ffefec,#2f1719);--wt:light-dark(#9c1414,#ffb0a8)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:600 17px/1.45 Fredoka,"Varela Round",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
@@ -61,10 +62,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 <section class="scr on" id="home" aria-label="Choose a world">
   <div class="sky">
     <div class="top"><img src="logo.png" alt="Wonder Atlas Kids"><b>Wonder Atlas Play</b><button class="ico snd" aria-label="Sound on or off"></button></div>
-    <div class="hero"><img src="logo.png" alt=""><div><h1>Pick an expedition!</h1><p>Four worlds, 40 real wonders to find.</p></div></div>
+    <div class="hero"><img src="logo.png" alt=""><div><h1>Pick an expedition!</h1><p>Five worlds, 50 wonders to find.</p></div></div>
   </div>
   <div class="wl" id="wl"></div>
-  <p class="note">Photos and facts from the Wonder Atlas Kids books. No sign-up and nothing collected: finds are saved only on this device.</p>
+  <p class="note">Pictures and facts from the Wonder Atlas Kids books. No sign-up and nothing collected: finds are saved only on this device.</p>
 </section>
 
 <style>
@@ -90,7 +91,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="mh"><h2 id="tname"></h2><span class="chip" id="best"></span></div>
     <div class="trail" id="trail"></div>
     <button class="btn" id="go"></button>
-    <p class="ai" id="ainote" hidden>The pictures in this world are AI-made pictures from My Aqua Atlas, not photos. The facts are real.</p>
+    <p class="ai" id="ainote" hidden></p>
   </div>
   <p class="note" id="wnote"></p>
 </section>
@@ -133,7 +134,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dock.ok .nb{display:flex;--k:var(--tealD)}.dock.no .nb{display:flex;--k:#d9493d}
 .dock.ok .nb,.dock.no .nb{animation:up .22s cubic-bezier(.23,1,.32,1)}
 @keyframes up{from{opacity:0;transform:translateY(14px)}}
-@media(max-width:380px){.pick span{font-size:13px}.opt{font-size:18px}}
+/* long animals: wide picture beside the name, not a round crop */
+[data-w=dino] .picks{grid-template-columns:1fr}
+[data-w=dino] .pick{flex-direction:row;align-items:center;gap:12px}
+[data-w=dino] .pick img{width:45%;aspect-ratio:3/2;border-radius:14px;object-position:center}
+[data-w=dino] .pick span{flex:1;font-size:17px;text-align:left;justify-items:start;overflow-wrap:anywhere}
+[data-w=dino] .ph{aspect-ratio:3/2}
+@media(max-width:380px){[data-w=dino] .pick span{font-size:15px}.pick span{font-size:13px}.opt{font-size:18px}}
 </style>
 <section class="scr" id="play" aria-label="Quiz">
   <div class="bar"><button class="ico" id="quit" aria-label="Back to the trail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -163,6 +170,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stk figure{margin:0}.stk img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 6px rgba(0,0,0,.18);background:#fff}
 .stk figure.miss img{filter:grayscale(1);opacity:.35}
 .stk figcaption{font-size:13px;margin-top:3px;color:var(--mute);line-height:1.15}
+/* long names: three per row, the tenth centred */
+[data-w=dino] .stk{grid-template-columns:repeat(3,1fr);gap:12px 6px}[data-w=dino] .stk img{width:72px}[data-w=dino] .stk figure:last-child{grid-column:2}
 .shop{width:calc(100% - 32px);border-radius:24px;padding:16px;text-align:left;display:flex;gap:14px;align-items:center;background:var(--card);box-shadow:inset 0 0 0 2px var(--line)}
 .shop img{width:62px;flex:none}.shop h3{font-size:19px}.shop p{margin:4px 0 0;color:var(--mute);font-size:15px}
 .acts{display:grid;gap:10px;width:calc(100% - 32px)}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -175,7 +184,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="shelf"><h3 id="shh"></h3><div class="stk" id="stk"></div></div>
     <div class="shop"><img src="logo.png" alt=""><div><h3 id="shoph"></h3><p id="shopp"></p></div></div>
     <div class="acts"><a class="btn" id="shopa" href="https://whop.com/wonder-atlas-kids" target="_blank" rel="noopener">See the atlas and free sample</a>
-      <div class="row"><button class="btn alt" id="again">Play again</button><button class="btn alt" id="cred">Photo credits</button></div>
+      <div class="row"><button class="btn alt" id="again">Play again</button><button class="btn alt" id="cred">Picture credits</button></div>
       <button class="btn alt" id="others">Try another world</button></div>
   </div>
 </section>
@@ -198,6 +207,22 @@ button{font:inherit;color:inherit;cursor:pointer}
 <script>
 {
 const W={
+dino:{title:"Dinosaurs",hero:"Dino Dig",sub:"Track down 10 amazing prehistoric animals!",trail:"Dino dig trail",noun:"prehistoric animals",start:"Start the dig",
+ book:"My Dinosaur Atlas",shopH:"Meet all 80 prehistoric animals",shop:"https://whop.com/wonder-atlas-kids/my-dinosaur-atlas",shelf:"Your dino sticker shelf",art:true,tag:"Artists' pictures",about:"Nobody has a photo of a living dinosaur! Artists made these pictures by studying fossils. The colours are mostly good guesses.",
+ yes:["Dino-mite!","You found it!","Roar-some!","Brilliant!","Sharp eyes!"],stamps:["FOUND IT","ROAR!","NICE ONE","YES!","SPOTTED"],
+ note:"Artwork via Wikimedia Commons, as credited in My Dinosaur Atlas. We removed the backgrounds and changed or brightened the colours. CC BY pictures are shared under the licences at creativecommons.org/licenses.",
+ R:{rex:{n:"T. rex",c:"Ryanz720, public domain"},allosaurus:{n:"Allosaurus",c:"Fred Wierum, CC BY 3.0"},carnotaurus:{n:"Carnotaurus",c:"Fred Wierum, CC BY 4.0"},spinosaurus:{n:"Spinosaurus",c:"ArthurWeasley and Dinoguy2, CC BY 2.5"},stegosaurus:{n:"Stegosaurus",c:"Plegadis, CC0"},ankylosaurus:{n:"Ankylosaurus",c:"Plegadis, CC0"},edmontonia:{n:"Edmontonia",c:"TotalDino, CC BY 4.0"},triceratops:{n:"Triceratops",c:"Dmitry Bogdanov, CC BY 3.0"},parasaurolophus:{n:"Parasaurolophus",c:"TotalDino, CC BY 4.0"},diplodocus:{n:"Diplodocus",c:"Dmitry Bogdanov, CC BY 3.0"},brachiosaurus:{n:"Brachiosaurus",c:"Dmitry Bogdanov, public domain"},nigersaurus:{n:"Nigersaurus",c:"TotalDino, CC BY 4.0"},velociraptor:{n:"Velociraptor",c:"TotalDino, CC BY 4.0"},gallimimus:{n:"Gallimimus",c:"PaleoNeolitic, CC BY 4.0"},compsognathus:{n:"Compsognathus",c:"TotalDino, CC BY 4.0"},therizinosaurus:{n:"Therizinosaurus",c:"PaleoNeolitic, CC BY 4.0"},pteranodon:{n:"Pteranodon",c:"TotalDino, CC BY 4.0"}},
+ Q:[
+ {t:"name",r:"rex",h:"Which giant meat-eater is this?",hint:"Clue: its teeth were as big as bananas.",o:["T. rex","Allosaurus","Carnotaurus"],f:"T. rex had the strongest bite of any land animal known. Its tiny arms could lift about 200 kg!"},
+ {t:"name",r:"triceratops",h:"Which horned dinosaur is this?",hint:"Clue: count the horns.",o:["Styracosaurus","Triceratops","Protoceratops"],f:"Triceratops was one of the last dinosaurs. It used its three horns to defend itself and to fight rivals."},
+ {t:"pick",r:"spinosaurus",h:"Which one spent lots of time in rivers catching fish?",hint:"Clue: look for a long snout like a crocodile's.",o:["allosaurus","carnotaurus","spinosaurus"],f:"Spinosaurus had a tall sail on its back. It may be the longest meat-eating dinosaur, at about 14 metres."},
+ {t:"name",r:"stegosaurus",h:"Which dinosaur is this?",hint:"Clue: its brain was only about the size of a lime.",o:["Stegosaurus","Kentrosaurus","Huayangosaurus"],f:"Stegosaurus had four sharp spikes on its tail. Scientists call them a thagomizer!"},
+ {t:"pick",r:"ankylosaurus",h:"Which one swung a heavy club on its tail?",o:["edmontonia","ankylosaurus","stegosaurus"],f:"Ankylosaurus was like a walking tank, covered in bony plates. Even its eyelids had armour!"},
+ {t:"name",r:"parasaurolophus",h:"Which duck-billed dinosaur is this?",hint:"Clue: its long, hollow crest may have made a loud honk.",o:["Corythosaurus","Maiasaura","Parasaurolophus"],f:"The crest of Parasaurolophus was about 1 metre long. Air blown through it may have made a loud honking sound."},
+ {t:"pick",r:"brachiosaurus",h:"Which long-neck had front legs longer than its back legs?",o:["brachiosaurus","diplodocus","nigersaurus"],f:"Brachiosaurus stood tall like a giraffe and reached leaves high in the trees. It was as heavy as about six elephants."},
+ {t:"name",r:"velociraptor",h:"This feathered hunter was only as big as a turkey. What is it?",o:["Deinonychus","Velociraptor","Therizinosaurus"],f:"Velociraptor was much smaller than in the films. Bumps on its arm bones show it had feathers."},
+ {t:"pick",r:"pteranodon",h:"Which one is NOT a dinosaur?",hint:"Clue: only one of these could fly.",o:["gallimimus","compsognathus","pteranodon"],f:"Pteranodon was a flying reptile, not a dinosaur. Its name means 'wing without teeth', and it scooped fish from the sea."},
+ {t:"name",r:"therizinosaurus",h:"This one had the longest claws of any animal known! What is it?",o:["Therizinosaurus","Oviraptor","Gallimimus"],f:"Each claw of Therizinosaurus was up to 1 metre long, but it only ate plants."}]},
 rocks:{title:"Rocks and Gems",hero:"Rock Explorer",sub:"Find 10 real rocks and gems along the trail!",trail:"Rocks and Gems trail",noun:"rocks and gems",start:"Start the expedition",
  book:"My Rocks and Minerals Atlas",shopH:"Meet all 70 rocks, gems and minerals",shop:"https://whop.com/wonder-atlas-kids/my-rocks-and-minerals-atlas",shelf:"Your rock sticker shelf",
  yes:["You found it!","Super spotting!","Rock star!","Brilliant!","Sharp eyes!"],stamps:["FOUND IT","NICE ONE","GEM!","YES!","SPOTTED"],
@@ -231,7 +256,7 @@ space:{title:"Space",hero:"Space Mission",sub:"Spot 10 real wonders of space!",t
  {t:"name",r:"perseverance",h:"This car-sized robot explores Mars. What is it called?",o:["Juno","Perseverance","Voyager 1"],f:"Perseverance drills Martian rocks. It carried a little helicopter called Ingenuity, the first helicopter to fly on another planet."},
  {t:"name",r:"blackhole",h:"Nothing can escape this, not even light! What is it?",o:["Black hole","Ring Nebula","Sombrero Galaxy"],f:"This is the first ever photo of a black hole, shown in 2019. It weighs over 6 billion Suns!"}]},
 ocean:{title:"Ocean",hero:"Ocean Dive",sub:"Meet 10 amazing sea animals on your dive!",trail:"Ocean dive map",noun:"sea animals",start:"Start the dive",
- book:"My Aqua Atlas",shopH:"Meet more ocean animals",shop:"https://whop.com/wonder-atlas-kids/my-aqua-atlas",shelf:"Your ocean sticker shelf",ai:true,
+ book:"My Aqua Atlas",shopH:"Meet more ocean animals",shop:"https://whop.com/wonder-atlas-kids/my-aqua-atlas",shelf:"Your ocean sticker shelf",ai:true,tag:"AI pictures",about:"The pictures in this world are AI-made pictures from My Aqua Atlas, not photos. The facts are real.",
  yes:["Splashing!","You found it!","Fin-tastic!","Brilliant!","Super diver!"],stamps:["FOUND IT","SPLASH!","PEARL!","YES!","SPOTTED"],
  note:"The pictures in this world are AI-made pictures (Canva AI) from My Aqua Atlas, not photos. The facts are real.",
  R:Object.fromEntries([["bluewhale","Blue whale"],["whaleshark","Whale shark"],["orca","Orca"],["clownfish","Clownfish"],["parrotfish","Parrotfish"],["bluetang","Blue tang"],["penguin","Emperor penguin"],["narwhal","Narwhal"],["walrus","Walrus"],["polarbear","Polar bear"],["seaotter","Sea otter"],["anglerfish","Anglerfish"],["axolotl","Axolotl"],["octopus","Octopus"],["pufferfish","Pufferfish"]].map(([k,n])=>[k,{n,c:"AI picture, My Aqua Atlas"}])),
@@ -263,7 +288,7 @@ bugs:{title:"Bugs",hero:"Bug Hunt",sub:"Track down 10 real minibeasts!",trail:"L
  {t:"name",r:"dragonfly",h:"Which fast flyer catches insects in mid-air?",o:["Damselfly","Mayfly","Dragonfly"],f:"Dragonflies catch up to 95% of the prey they chase. They are some of the best hunters on Earth!"},
  {t:"pick",r:"peacockspider",hide:1,h:"Which one is NOT an insect?",hint:"Clue: count the legs. Insects have six.",o:["ladybird","peacockspider","honeybee"],f:"The peacock spider has eight legs, so it is not an insect. It is about the size of a grain of rice and dances to show off!"}]}
 };
-const ORDER=["rocks","space","ocean","bugs"],COVER={rocks:"geode",space:"saturn",ocean:"clownfish",bugs:"morpho"};
+const ORDER=["dino","rocks","space","ocean","bugs"],COVER={dino:"rex",rocks:"geode",space:"saturn",ocean:"clownfish",bugs:"morpho"};
 const $=id=>document.getElementById(id);
 const GEM=(fill,edge)=>`<svg viewBox="0 0 50 54"><path d="M25 2l21 12v26L25 52 4 40V14z" fill="${fill}" stroke="${edge}" stroke-width="3"/><path d="M25 2v14M4 14l21 2 21-2" stroke="rgba(255,255,255,.45)" stroke-width="2" fill="none"/></svg>`;
 const BIG=c=>`<svg viewBox="0 0 24 24" class="${c}"><path d="M7 3h10l4 6-9 12L3 9z" fill="${c?'#ffc93c':'#c9d3e2'}" stroke="${c?'#e0a514':'#aeb9cb'}" stroke-width="1.2"/><path d="M3 9h18M9 3l3 6 3-6M12 9v12" stroke="rgba(255,255,255,.6)" stroke-width="1" fill="none"/></svg>`;
@@ -276,12 +301,12 @@ function tone(fs,d=.12,type='sine',vol=.18){if(!snd)return;try{ac=ac||new (windo
 function sndUI(){document.querySelectorAll('.snd').forEach(b=>{b.innerHTML=SPK[snd?0:1];b.setAttribute('aria-pressed',snd)})}
 document.querySelectorAll('.snd').forEach(b=>b.onclick=()=>{snd=!snd;store.set('sound',snd);sndUI();tone([660])});
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
-const img=(w,k)=>`${w}-${k}.jpg`;
+const img=(w,k)=>`${w}-${k}.jpg`,thumb=(w,k)=>W[w].art?`${w}-${k}-s.jpg`:img(w,k);
 let cw='rocks',X=W.rocks;
 function setWorld(w){cw=w;X=W[w];$('app').dataset.w=w}
 function home(){$('app').dataset.w='';
  $('wl').innerHTML=ORDER.map(w=>{const x=W[w],b=store.get('best-'+w,null),found=(b&&b.found)||[];
-  return `<button class="wcard" data-w="${w}" data-go="${w}"><span class="pic" style="background-image:url(${img(w,COVER[w])})"></span><span><b class="t">${x.title}</b><p>${x.hero}${x.ai?' · AI pictures':''}</p><span class="mini">${x.Q.map(q=>`<i class="${found.includes(q.r)?'got':''}"></i>`).join('')}</span></span><span class="go">${ARR}</span></button>`}).join('');
+  return `<button class="wcard" data-w="${w}" data-go="${w}"><span class="pic" style="background-image:url(${thumb(w,COVER[w])})"></span><span><b class="t">${x.title}</b><p>${x.hero}${x.tag?' · '+x.tag:''}</p><span class="mini">${x.Q.map(q=>`<i class="${found.includes(q.r)?'got':''}"></i>`).join('')}</span></span><span class="go">${ARR}</span></button>`}).join('');
  $('wl').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{setWorld(b.dataset.go);trail()});
  show('home')}
 const PTS=[[12,86],[31,66],[50,82],[70,62],[88,78],[80,44],[60,28],[40,42],[20,26],[40,8]];
@@ -294,7 +319,7 @@ function trail(){const best=store.get('best-'+cw,null),found=(best&&best.found)|
  $('go').textContent=best?'Explore again':X.start;
  const all=best&&best.score===10;
  $('hello').textContent=all?'Master explorer!':X.hero;$('sub').textContent=all?'You found all 10. Can you do it again?':X.sub;
- $('ainote').hidden=!X.ai;$('wnote').textContent=`Facts from ${X.book}.`;
+ $('ainote').hidden=!X.about;$('ainote').textContent=X.about||'';$('wnote').textContent=`Facts from ${X.book}.`;
  show('world')}
 let i,score,streak,bestStreak,choice,phase,order,res;
 function shuf(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[a[k],a[j]]=[a[j],a[k]]}return a}
@@ -302,14 +327,14 @@ function start(){i=0;score=0;streak=0;bestStreak=0;res=[];show('play');tone([523
 function peb(){$('peb').innerHTML=X.Q.map((_,k)=>`<i class="${k<res.length?(res[k]?'ok':'no'):k===i?'now':''}"></i>`).join('')}
 function render(){const q=X.Q[i],R=X.R;choice=null;phase='pick';order=shuf(q.o);peb();
  $('sk').textContent=streak;$('cs').classList.toggle('off',streak<2);
- const hint=q.hint?`<p class="hint">${q.hint}</p>`:'',lab=X.ai?'Picture':'Photo';
+ const hint=q.hint?`<p class="hint">${q.hint}</p>`:'',lab=X.ai?'Picture':X.art?'Art':'Photo';
  if(q.t==='name'){$('q').innerHTML=`<h1>${q.h}</h1>${hint}<figure class="spec"><div class="ph" style="--src:url(${img(cw,q.r)})"><img src="${img(cw,q.r)}" alt="Mystery picture"></div><figcaption><b>Specimen ${i+1}</b><span>${lab}: ${R[q.r].c}</span></figcaption></figure><div class="opts">${order.map((o,k)=>`<button class="opt" data-v="${o}"><span class="tab">${'ABC'[k]}</span><span class="tx">${o}</span></button>`).join('')}</div>`}
- else{$('q').innerHTML=`<h1>${q.h}</h1>${hint}<div class="picks">${order.map((o,k)=>`<button class="pick" data-v="${o}"><img src="${img(cw,o)}" alt="${q.hide?'Picture '+'ABC'[k]:R[o].n}"><span>${'ABC'[k]}${q.hide?'':'. '+R[o].n}</span></button>`).join('')}</div><p class="cr" id="pcr">${X.ai?'AI pictures from My Aqua Atlas':q.hide?'Names and photo credits appear after you check.':'Photos: '+[...new Set(order.map(o=>R[o].c))].join(' · ')}</p>`}
+ else{$('q').innerHTML=`<h1>${q.h}</h1>${hint}<div class="picks">${order.map((o,k)=>`<button class="pick" data-v="${o}"><img src="${img(cw,o)}" alt="${q.hide?'Picture '+'ABC'[k]:R[o].n}"><span>${'ABC'[k]}${q.hide?'':'. '+R[o].n}</span></button>`).join('')}</div><p class="cr" id="pcr">${X.ai?'AI pictures from My Aqua Atlas':q.hide?'Names and photo credits appear after you check.':(X.art?'Art: ':'Photos: ')+[...new Set(order.map(o=>R[o].c))].join(' · ')}</p>`}
  $('q').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>pick(b));
  $('dock').className='dock';$('chk').textContent='Check my answer';$('chk').disabled=true}
 function pick(b){if(phase!=='pick')return;$('q').querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('sel',x===b));choice=b.dataset.v;$('chk').disabled=false;tone([440],.05,'triangle',.08)}
 function check(){const q=X.Q[i],R=X.R,ans=q.t==='name'?R[q.r].n:q.r,ok=choice===ans;phase='done';res.push(ok);
- if(q.t==='pick'){$('q').querySelectorAll('.pick').forEach((x,k)=>{x.querySelector('span').textContent='ABC'[k]+'. '+R[x.dataset.v].n;x.querySelector('img').alt=R[x.dataset.v].n});if(!X.ai)$('pcr').textContent='Photos: '+[...new Set(order.map(o=>R[o].c))].join(' · ')}
+ if(q.t==='pick'){$('q').querySelectorAll('.pick').forEach((x,k)=>{x.querySelector('span').textContent='ABC'[k]+'. '+R[x.dataset.v].n;x.querySelector('img').alt=R[x.dataset.v].n});if(!X.ai)$('pcr').textContent=(X.art?'Art: ':'Photos: ')+[...new Set(order.map(o=>R[o].c))].join(' · ')}
  $('q').querySelectorAll('[data-v]').forEach(x=>{x.classList.remove('sel');if(x.dataset.v===ans)x.classList.add('right');else if(x.dataset.v===choice)x.classList.add('wrong')});
  if(ok){score++;streak++;bestStreak=Math.max(bestStreak,streak);tone([784,1047,1319],.08)}else{streak=0;tone([392,330],.14,'triangle',.12)}
  $('sk').textContent=streak;$('cs').classList.toggle('off',streak<2);peb();
@@ -323,11 +348,11 @@ function finish(){const Q=X.Q,R=X.R,gems=score===10?3:score>=7?2:1,found=Q.filte
  $('gems').innerHTML=[0,1,2].map(k=>BIG(k<gems?'lit':'')).join('');
  $('sum').textContent=`You found ${score} of 10 ${X.noun}. Best streak: ${bestStreak}.`;
  $('shh').textContent=X.shelf;
- $('stk').innerHTML=Q.map((q,k)=>`<figure class="${res[k]?'':'miss'}"><img src="${img(cw,q.r)}" alt="${R[q.r].n}${res[k]?'':' (not found yet)'}"><figcaption>${res[k]?R[q.r].n:'?'}</figcaption></figure>`).join('');
+ $('stk').innerHTML=Q.map((q,k)=>`<figure class="${res[k]?'':'miss'}"><img src="${thumb(cw,q.r)}" alt="${R[q.r].n}${res[k]?'':' (not found yet)'}"><figcaption>${res[k]?R[q.r].n:'?'}</figcaption></figure>`).join('');
  $('shoph').textContent=X.shopH;$('shopp').textContent=`Every fact here comes from ${X.book}. There is a free sample to try.`;$('shopa').href=X.shop;
  show('end');tone([523,659,784,1047],.12)}
 function credits(){const used=new Set(X.Q.flatMap(q=>q.t==='pick'?q.o:[q.r]));
- $('cls').innerHTML=[...used].map(k=>`<li><img src="${img(cw,k)}" alt=""><div><b>${X.R[k].n}</b>${X.R[k].c}</div></li>`).join('');
+ $('cls').innerHTML=[...used].map(k=>`<li><img src="${thumb(cw,k)}" alt=""><div><b>${X.R[k].n}</b>${X.R[k].c}</div></li>`).join('');
  $('clnote').textContent=X.note;show('credits')}
 $('chk').onclick=()=>phase==='pick'?(choice&&check()):next();
 $('go').onclick=start;$('again').onclick=start;$('quit').onclick=trail;$('home2').onclick=home;$('others').onclick=home;
