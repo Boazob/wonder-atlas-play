@@ -55,7 +55,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .wcard:active{transform:scale(.98)}
 .wcard .pic{width:84px;height:84px;border-radius:20px;flex:none;background:var(--w) center/cover;box-shadow:inset 0 0 0 3px var(--w)}
 .wcard .t{display:block;font-size:22px;color:var(--wt)}.wcard p{margin:2px 0 6px;color:var(--mute);font-size:15px}
-.mini{display:flex;gap:4px}.mini i{width:14px;height:15px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--line)}.mini i.got{background:var(--sun)}
+.mini{display:flex;gap:4px}.mini i{width:14px;height:15px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--line)}.mini i.got{background:var(--sun)}.mini i.miss{background:var(--coral)}.mini i.now{background:var(--ink);animation:glow 1.8s ease-in-out infinite}
 .wcard .go{margin-left:auto;width:40px;height:40px;border-radius:50%;background:var(--w);color:#fff;display:grid;place-items:center;flex:none}
 .wcard .go svg{width:20px;height:20px}
 .note{color:var(--mute);font-size:14px;text-align:center;margin:16px 16px 26px}
@@ -313,14 +313,14 @@ let cw='rocks',X=W.rocks;
 function setWorld(w){cw=w;X=W[w];$('app').dataset.w=w}
 function home(){$('app').dataset.w='';
  $('wl').innerHTML=ORDER.map(w=>{const x=W[w],b=store.get('best-'+w,null),found=(b&&b.found)||[],sv=run.get(w);
-  return `<button class="wcard" data-w="${w}" data-go="${w}"><span class="pic" style="background-image:url(${thumb(w,COVER[w])})"></span><span><b class="t">${x.title}</b><p>${sv?(stopAt(sv)<x.Q.length?`Carry on at question ${stopAt(sv)+1}`:'See your results'):x.hero+(x.tag?' · '+x.tag:'')}</p><span class="mini">${x.Q.map(q=>`<i class="${found.includes(q.r)?'got':''}"></i>`).join('')}</span></span><span class="go">${ARR}</span></button>`}).join('');
+  return `<button class="wcard" data-w="${w}" data-go="${w}"><span class="pic" style="background-image:url(${thumb(w,COVER[w])})"></span><span><b class="t">${x.title}</b><p>${sv?(stopAt(sv)<x.Q.length?`Carry on at question ${stopAt(sv)+1}`:'See your results'):x.hero+(x.tag?' · '+x.tag:'')}</p><span class="mini" role="img" aria-label="${sv?`${stopAt(sv)} of ${x.Q.length} answered, ${sv.res.filter(Boolean).length} found`:`${x.Q.filter(q=>found.includes(q.r)).length} of ${x.Q.length} found`}">${x.Q.map((q,k)=>`<i class="${sv?(k<stopAt(sv)?(sv.res[k]?'got':'miss'):k===stopAt(sv)?'now':''):found.includes(q.r)?'got':''}"></i>`).join('')}</span></span><span class="go">${ARR}</span></button>`}).join('');
  $('wl').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{setWorld(b.dataset.go);trail()});
  show('home')}
 const PTS=[[12,86],[31,66],[50,82],[70,62],[88,78],[80,44],[60,28],[40,42],[20,26],[40,8]];
 function trail(){const best=store.get('best-'+cw,null),Q=X.Q,R=X.R,sv=run.get(cw),at=sv?stopAt(sv):-1,found=sv?Q.filter((q,k)=>sv.res[k]).map(q=>q.r):(best&&best.found)||[];
  const d=PTS.map((p,k)=>(k?'L':'M')+p[0]+' '+p[1]).join(' '),nextK=sv?at:Q.findIndex(q=>!found.includes(q.r));
  $('trail').innerHTML=`<svg class="line" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="currentColor" style="color:var(--w)" stroke-opacity=".5" stroke-dasharray="6 6" vector-effect="non-scaling-stroke" stroke-width="3" stroke-linecap="round"/></svg>`+
-  PTS.map((p,k)=>{const r=Q[k].r,got=found.includes(r),nx=k===nextK;return `<div class="gem ${got?'':nx?'next':'todo'}" style="left:${p[0]}%;top:${p[1]}%" aria-label="Find ${k+1}${got?', found '+R[r].n:''}">${got?GEM('#ffc93c','#e0a514'):nx?GEM('var(--w)','var(--wt)'):GEM('var(--card)','var(--line)')}<span>${k+1}</span></div>`}).join('');
+  PTS.map((p,k)=>{const r=Q[k].r,got=found.includes(r),nx=k===nextK,ms=!!sv&&k<at&&!got;return `<div class="gem ${got||ms?'':nx?'next':'todo'}" style="left:${p[0]}%;top:${p[1]}%" aria-label="Find ${k+1}${got?', found '+R[r].n:ms?', missed':''}">${got?GEM('#ffc93c','#e0a514'):ms?GEM('#ff6f61','#d9493d'):nx?GEM('var(--w)','var(--wt)'):GEM('var(--card)','var(--line)')}<span>${ms?'✕':k+1}</span></div>`}).join('');
  $('wtop').textContent=X.title;$('tname').textContent=X.trail;
  $('best').textContent=best?`Best: ${best.score} of 10`:'10 finds';
  $('go').textContent=sv?(at<Q.length?`Carry on: question ${at+1}`:'See your results'):best?'Explore again':X.start;$('fresh').hidden=!sv;
